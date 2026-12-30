@@ -1,0 +1,33 @@
+"use client";
+import { useEffect, useState } from "react";
+type Route = { id:string; sacco:string; registration:string; routeNumber:string; origin:string; destination:string; stops:string[]; fareKes:number; durationMinutes:number; departure:string; capacity:string };
+type Hist = { savedRoutes:{id:string;origin:string;destination:string;routeId:string}[]; journeys:{id:string;origin:string;destination:string;fareKes:number;durationMinutes:number;createdAt:string}[] };
+
+export function JourneyPlanner({ name }: { name:string }) {
+  const [origin,setOrigin]=useState("Westlands"), [destination,setDestination]=useState("CBD");
+  const [routes,setRoutes]=useState<Route[]>([]), [hist,setHist]=useState<Hist>({savedRoutes:[],journeys:[]});
+  const [busy,setBusy]=useState(false), [notice,setNotice]=useState(""), [error,setError]=useState("");
+  async function refreshHistory(){ const r=await fetch("/api/journeys"); if(r.ok) setHist(await r.json()); }
+  useEffect(()=>{ void refreshHistory(); },[]);
+  async function search(e:React.FormEvent){ e.preventDefault(); setBusy(true); setNotice(""); setError(""); try { const q=new URLSearchParams({origin,destination}); const r=await fetch("/api/routes?"+q); const d=await r.json(); setRoutes(d.routes); setNotice(d.routes.length ? d.routes.length+" demo route options found." : "No sample routes found. Try another Nairobi area."); } catch { setError("Search is temporarily unavailable."); } finally { setBusy(false); } }
+  async function save(routeId:string){ setBusy(true); setNotice(""); setError(""); try { const r=await fetch("/api/journeys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({origin,destination,routeId})}); const d=await r.json(); if(!r.ok) throw new Error(d.error); setNotice(d.message); await refreshHistory(); } catch(e){setError(e instanceof Error?e.message:"Unable to save route.");} finally{setBusy(false);} }
+  const locations=["Westlands","CBD","Kikuyu","Ngong","Ongata Rongai","Kayole","Kasarani","Thika"];
+  const field="min-h-12 rounded-xl border border-white/15 bg-white/8 px-4 text-white outline-none focus:border-[#22C55E]";
+  return <div className="grid gap-8">
+    <section className="rounded-2xl bg-[#141714] p-6 text-white md:p-8">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-medium text-[#22C55E]">MOOVA ROUTE FINDER</p><h2 className="mt-2 text-3xl font-semibold">Good to see you, {name.split(" ")[0]}.</h2></div><span className="rounded-full border border-[#22C55E]/40 px-3 py-1 text-xs text-[#22C55E]">DEMO ROUTE DATA</span></div>
+      <form onSubmit={search} className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto] md:items-end">
+        <label className="grid gap-2 text-sm">Starting point<input value={origin} onChange={e=>setOrigin(e.target.value)} required list="locations" className={field} /></label>
+        <button type="button" onClick={()=>{setOrigin(destination);setDestination(origin);}} className="h-12 rounded-xl border border-white/15 px-4 text-sm">Swap</button>
+        <label className="grid gap-2 text-sm">Destination<input value={destination} onChange={e=>setDestination(e.target.value)} required list="locations" className={field} /></label>
+        <button disabled={busy} className="min-h-12 rounded-full bg-[#22C55E] px-6 font-semibold text-[#111111] disabled:opacity-60">{busy?"Searching...":"Find Matatus"}</button>
+        <datalist id="locations">{locations.map(x=><option key={x} value={x}/>)}</datalist>
+      </form>
+      {(notice||error)&&<p role="status" className={"mt-4 text-sm "+(error?"text-red-300":"text-[#9ee6b5]")}>{error||notice}</p>}
+    </section>
+    <section><div className="mb-4 flex items-baseline justify-between"><h2 className="text-2xl font-semibold">Matatu options</h2><p className="text-sm text-[#6B7280]">Sample data - confirm fares and stages locally</p></div>
+      {!routes.length?<div className="rounded-2xl border border-dashed border-black/20 p-8 text-center text-sm text-[#6B7280]">Search a Nairobi journey to compare sample matatu routes.</div>:<div className="grid gap-4">{routes.map(route=><article key={route.id} className="grid gap-5 rounded-2xl border border-black/10 bg-white p-5 md:grid-cols-[1fr_auto] md:items-center"><div><div className="flex flex-wrap items-center gap-2"><span className="rounded bg-[#22C55E]/15 px-2.5 py-1 text-sm font-bold text-[#16863d]">{route.routeNumber}</span><span className="rounded-full bg-[#eef8f0] px-3 py-1 text-xs text-[#16863d]">Illustrative sample</span></div><h3 className="mt-3 text-lg font-semibold">{route.origin} <span className="text-[#22C55E]">to</span> {route.destination}</h3><p className="mt-1 text-sm text-[#6B7280]">Sample stops: {route.stops.join(" - ")}</p><p className="mt-3 text-xs text-[#6B7280]">Indicative demo fare and travel time only. No operator, schedule, vehicle or seat data is connected.</p></div><div className="flex items-center justify-between gap-5 md:flex-col md:items-end"><div className="md:text-right"><p className="text-2xl font-semibold">~KES {route.fareKes}</p><p className="text-sm text-[#6B7280]">~{route.durationMinutes} min</p></div><button disabled={busy} onClick={()=>void save(route.id)} className="min-h-10 rounded-full bg-[#111111] px-5 text-sm font-semibold text-white hover:bg-[#22C55E] hover:text-[#111111] disabled:opacity-50">Save + Plan</button></div></article>)}</div>}
+    </section>
+    <div className="grid gap-8 lg:grid-cols-2"><section><h2 className="mb-4 text-2xl font-semibold">Saved routes</h2><div className="grid gap-3">{!hist.savedRoutes.length?<p className="rounded-xl bg-[#F3F4F6] p-4 text-sm text-[#6B7280]">Save a route from search results for quick access.</p>:hist.savedRoutes.map(x=><button key={x.id} onClick={()=>{setOrigin(x.origin);setDestination(x.destination);}} className="flex justify-between rounded-xl border border-black/10 p-4 text-left hover:border-[#22C55E]"><span>{x.origin} to {x.destination}</span><span className="text-xs text-[#6B7280]">Use route</span></button>)}</div></section><section><h2 className="mb-4 text-2xl font-semibold">Journey history</h2><div className="grid gap-3">{!hist.journeys.length?<p className="rounded-xl bg-[#F3F4F6] p-4 text-sm text-[#6B7280]">Your planned journeys will appear here.</p>:hist.journeys.slice(0,6).map(x=><article key={x.id} className="rounded-xl border border-black/10 p-4"><div className="flex justify-between gap-3"><p className="font-medium">{x.origin} to {x.destination}</p><span className="text-sm font-semibold">KES {x.fareKes}</span></div><p className="mt-1 text-xs text-[#6B7280]">About {x.durationMinutes} min - {new Date(x.createdAt).toLocaleString()}</p></article>)}</div></section></div>
+  </div>;
+}

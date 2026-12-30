@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+:root {
+  --moova-green: #22c55e;
+  --moova-black: #111111;
+  --moova-gray: #6b7280;
+  --moova-soft: #f3f4f6;
+  --background: #ffffff;
+  --foreground: #111111;
+  --surface: #ffffff;
+  --surface-muted: #f8faf9;
+  --surface-tint: #eef8f0;
+  --text-muted: #6b7280;
+  --line: rgba(17, 17, 17, 0.1);
+  --shadow-soft: 0 24px 80px rgba(17, 17, 17, 0.1);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --background: #111111;
+  --foreground: #ffffff;
+  --surface: #181818;
+  --surface-muted: #202020;
+  --surface-tint: #17251b;
+  --text-muted: #b7c0b8;
+  --line: rgba(255, 255, 255, 0.12);
+  --shadow-soft: 0 24px 90px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+html { background: var(--background); color: var(--foreground); }
+body, main { background-color: var(--background); color: var(--foreground); transition: background-color .2s ease, color .2s ease; }
+.theme-toggle { background: var(--surface); color: var(--foreground); border-color: var(--line); }
+.auth-page { background: var(--surface-muted); }
+.auth-shell, .auth-form { background: var(--surface); color: var(--foreground); }
+.auth-photo { position: relative; isolation: isolate; }
+[data-theme="dark"] .bg-white { background-color: #191c19 !important; }
+[data-theme="dark"] .bg-\[\#F3F4F6\], [data-theme="dark"] .bg-\[\#f3f4f6\], [data-theme="dark"] .bg-\[\#F8FAF9\] { background-color: #202420 !important; }
+[data-theme="dark"] .text-\[\#111111\] { color: #f5f7f5 !important; }
+[data-theme="dark"] .text-\[\#6B7280\] { color: #b7c0b8 !important; }
+[data-theme="dark"] .border-black\/10, [data-theme="dark"] .border-black\/15 { border-color: rgba(255,255,255,.14) !important; }
+[data-theme="dark"] input, [data-theme="dark"] textarea, [data-theme="dark"] select { background-color: #202420; color: #f5f7f5; border-color: rgba(255,255,255,.18); }
+[data-theme="dark"] input::placeholder, [data-theme="dark"] textarea::placeholder { color: #a0aaa1; }
+[data-theme="dark"] .shadow-xl, [data-theme="dark"] .shadow-sm { box-shadow: 0 18px 45px rgba(0,0,0,.3); }
+
+html, body { min-height: 100%; background: var(--background); color: var(--foreground); }
+[data-theme="dark"] :is([class~="bg-white"], [class~="bg-[#ffffff]"], [class~="bg-[#fff]"]) { background-color: var(--surface) !important; }
+[data-theme="dark"] :is([class~="bg-[#F3F4F6]"], [class~="bg-[#f3f4f6]"], [class~="bg-[#F8FAF9]"], [class~="bg-[#fbfcfb]"]) { background-color: var(--surface-muted) !important; }
+[data-theme="dark"] [class~="bg-[#eef8f0]"] { background-color: var(--surface-tint) !important; }
+[data-theme="dark"] [class~="bg-white/85"] { background-color: rgb(24 24 24 / 94%) !important; }
+[data-theme="dark"] :is([class~="text-[#111111]"], [class~="text-[#111111]/75"], [class~="text-[#111111]/80"]) { color: var(--foreground) !important; }
+[data-theme="dark"] [class~="bg-[#22C55E]"][class~="text-[#111111]"] { color: #111111 !important; }
+[data-theme="dark"] :is([class~="text-[#6B7280]"], [class~="text-[#6b7280]"]) { color: var(--text-muted) !important; }
+[data-theme="dark"] :is([class~="text-[#16863d]"], [class~="text-[#16A34A]"]) { color: #61d889 !important; }
+[data-theme="dark"] :is([class~="border-black/10"], [class~="border-black/15"], [class~="border-[#0a0a0a]"]) { border-color: var(--line) !important; }
+[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) { background-color: var(--surface-muted); color: var(--foreground); border-color: var(--line); }
+[data-theme="dark"] :is(input, textarea, select)::placeholder { color: #a0aaa1; }
+[data-theme="dark"] select option { background: var(--surface); color: var(--foreground); }
+[data-theme="dark"] [class~="bg-green-50"] { background-color: #173821 !important; }
+[data-theme="dark"] :is([class~="text-green-700"], [class~="text-green-800"]) { color: #8be0a5 !important; }
+[data-theme="dark"] [class~="bg-red-50"] { background-color: #3b1e21 !important; }
+[data-theme="dark"] [class~="text-red-700"] { color: #ffb4b4 !important; }
+[data-theme="dark"] [class~="shadow-xl"], [data-theme="dark"] [class~="shadow-sm"] { box-shadow: 0 18px 45px rgba(0,0,0,.3); }
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Poppins, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+::selection {
+  background: rgba(34, 197, 94, 0.25);
+}
+
+.container-wide {
+  width: min(1180px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.moova-loop {
+  width: 100%;
+  aspect-ratio: 1.9;
+  border: clamp(18px, 5vw, 52px) solid var(--moova-green);
+  border-radius: 50%;
+  transform: rotate(-34deg);
+  filter: drop-shadow(0 28px 60px rgba(34, 197, 94, 0.22));
+}
+
+.loop-route {
+  background:
+    radial-gradient(circle at 22% 66%, rgba(34, 197, 94, 0.9) 0 6px, transparent 7px),
+    radial-gradient(circle at 74% 28%, rgba(34, 197, 94, 0.9) 0 6px, transparent 7px),
+    linear-gradient(135deg, transparent 0 22%, rgba(34, 197, 94, 0.85) 22% 26%, transparent 26% 100%),
+    linear-gradient(45deg, transparent 0 52%, rgba(34, 197, 94, 0.85) 52% 56%, transparent 56% 100%),
+    #151515;
+}
+
+.grid-map {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.reveal {
+  animation: rise 0.7s ease both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(-34deg);
+  }
+  to {
+    transform: rotate(326deg);
+  }
+}
+
+@keyframes drive {
+  0%, 100% {
+    transform: translate(8%, 68%);
+  }
+  50% {
+    transform: translate(72%, 25%);
+  }
+}
+
+.animate-loop {
+  animation: orbit 28s linear infinite;
+}
+
+.driver-dot {
+  animation: drive 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
